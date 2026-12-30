@@ -77,7 +77,8 @@ export function drawNightSkyAndCity(
   height: number,
   timeSec: number,
   scene: CitySceneData,
-  skyGlowColor?: { r: number; g: number; b: number; alpha: number }
+  skyGlowColor?: { r: number; g: number; b: number; alpha: number },
+  clockSecondsToMidnight = 3
 ): number {
   const horizonY = Math.round(height * 0.8);
 
@@ -147,8 +148,8 @@ export function drawNightSkyAndCity(
     ctx.globalAlpha = 1;
   }
 
-  // Iconic Clock Tower on left (matching Demo 1)
-  drawClockTower(ctx, width, height, horizonY, timeSec);
+  // Iconic Clock Tower on left (matching reference video with ticking hands!)
+  drawClockTower(ctx, width, height, horizonY, timeSec, clockSecondsToMidnight);
 
   // Water base below horizon
   const waterGrad = ctx.createLinearGradient(0, horizonY, 0, height);
@@ -173,52 +174,150 @@ function drawClockTower(
   width: number,
   height: number,
   horizonY: number,
-  timeSec: number
+  timeSec: number,
+  secondsToMidnight: number
 ): void {
   const towerX = width * 0.145;
-  const towerW = Math.max(16, Math.min(34, width * 0.045));
-  const towerH = height * 0.24;
+  const towerW = Math.max(22, Math.min(44, width * 0.062));
+  const towerH = height * 0.255;
   const towerTop = horizonY - towerH;
+  const roofBottomY = towerTop + towerH * 0.22;
+  const dialSectionH = towerW * 1.15;
+  const clockY = roofBottomY + dialSectionH * 0.52;
+  const clockR = towerW * 0.42;
 
-  // Tower body
-  ctx.fillStyle = '#0c1328';
-  ctx.fillRect(towerX - towerW / 2, towerTop + towerH * 0.22, towerW, towerH * 0.78);
+  ctx.save();
 
-  // Warm golden edge/spire outline
-  ctx.strokeStyle = 'rgba(255, 198, 92, 0.78)';
-  ctx.lineWidth = 1.4;
+  // Subtle dark tower body silhouette
+  ctx.fillStyle = 'rgba(7, 12, 28, 0.92)';
+  ctx.fillRect(towerX - towerW / 2, roofBottomY, towerW, horizonY - roofBottomY);
+
+  // Spire tip orb (exact match to Clock_tower_correction.mp4)
+  const spireTipY = towerTop - towerH * 0.06;
+  ctx.strokeStyle = 'rgba(255, 206, 110, 0.72)';
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
-  // Spire
-  ctx.moveTo(towerX, towerTop);
-  ctx.lineTo(towerX - towerW * 0.48, towerTop + towerH * 0.22);
-  ctx.lineTo(towerX + towerW * 0.48, towerTop + towerH * 0.22);
-  ctx.closePath();
-  ctx.fillStyle = '#181d35';
-  ctx.fill();
+  ctx.moveTo(towerX, spireTipY);
+  ctx.lineTo(towerX, towerTop);
   ctx.stroke();
 
-  // Golden glow around clock face
-  const clockY = towerTop + towerH * 0.34;
-  const clockR = towerW * 0.28;
-  const pulse = 0.85 + 0.15 * Math.sin(timeSec * 2.5);
-
-  const clockGlow = ctx.createRadialGradient(towerX, clockY, 1, towerX, clockY, clockR * 2.8);
-  clockGlow.addColorStop(0, `rgba(255, 210, 110, ${0.7 * pulse})`);
-  clockGlow.addColorStop(1, 'rgba(255, 180, 60, 0)');
-  ctx.fillStyle = clockGlow;
+  const orbGlow = ctx.createRadialGradient(towerX, spireTipY, 0.5, towerX, spireTipY, 6);
+  orbGlow.addColorStop(0, '#fef08a');
+  orbGlow.addColorStop(0.5, 'rgba(251, 191, 36, 0.5)');
+  orbGlow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+  ctx.fillStyle = orbGlow;
   ctx.beginPath();
-  ctx.arc(towerX, clockY, clockR * 2.8, 0, Math.PI * 2);
+  ctx.arc(towerX, spireTipY, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fef9c3';
+  ctx.beginPath();
+  ctx.arc(towerX, spireTipY, 1.8, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = '#ffe599';
+  // Triangular peaked wireframe roof
+  ctx.beginPath();
+  ctx.moveTo(towerX, towerTop);
+  ctx.lineTo(towerX - towerW * 0.52, roofBottomY);
+  ctx.lineTo(towerX + towerW * 0.52, roofBottomY);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(12, 18, 38, 0.9)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 206, 110, 0.78)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
+  // Wireframe tower outline & vertical ribs (matching reference clock tower)
+  ctx.strokeStyle = 'rgba(255, 204, 108, 0.45)';
+  ctx.lineWidth = 1.0;
+  ctx.strokeRect(towerX - towerW / 2, roofBottomY, towerW, horizonY - roofBottomY);
+
+  // Horizontal divider under the clock box
+  const boxBottomY = roofBottomY + dialSectionH;
+  ctx.beginPath();
+  ctx.moveTo(towerX - towerW / 2, boxBottomY);
+  ctx.lineTo(towerX + towerW / 2, boxBottomY);
+  ctx.stroke();
+
+  // Vertical architectural wireframe lines down the tower shaft
+  const ribOffsets = [-0.28, -0.09, 0.09, 0.28];
+  for (const off of ribOffsets) {
+    ctx.strokeStyle = 'rgba(255, 204, 108, 0.32)';
+    ctx.beginPath();
+    ctx.moveTo(towerX + towerW * off, boxBottomY);
+    ctx.lineTo(towerX + towerW * off, horizonY);
+    ctx.stroke();
+  }
+
+  // Subtle ambient warm glow behind dial (brightens slightly at midnight!)
+  const isMidnight = secondsToMidnight <= 0.05;
+  const dialGlowAlpha = isMidnight ? 0.42 + 0.1 * Math.sin(timeSec * 3) : 0.2;
+  const dialGlow = ctx.createRadialGradient(towerX, clockY, 1, towerX, clockY, clockR * 1.9);
+  dialGlow.addColorStop(0, `rgba(255, 200, 105, ${dialGlowAlpha.toFixed(2)})`);
+  dialGlow.addColorStop(1, 'rgba(255, 180, 70, 0)');
+  ctx.fillStyle = dialGlow;
+  ctx.beginPath();
+  ctx.arc(towerX, clockY, clockR * 1.9, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Dark clock dial background & crisp thin golden rim
+  ctx.fillStyle = 'rgba(14, 16, 30, 0.92)';
   ctx.beginPath();
   ctx.arc(towerX, clockY, clockR, 0, Math.PI * 2);
   ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 210, 120, 0.65)';
+  ctx.lineWidth = 1.0;
+  ctx.stroke();
 
-  // Vertical glowing ribs
-  ctx.fillStyle = 'rgba(255, 196, 95, 0.35)';
-  ctx.fillRect(towerX - towerW * 0.22, clockY + clockR * 1.4, 1.5, towerH * 0.52);
-  ctx.fillRect(towerX + towerW * 0.22, clockY + clockR * 1.4, 1.5, towerH * 0.52);
+  // 12 Clock hour markers around the dial (12, 3, 6, 9 prominent)
+  for (let h = 0; h < 12; h++) {
+    const ang = (h / 12) * Math.PI * 2 - Math.PI / 2;
+    const isCardinal = h % 3 === 0;
+    const markR = clockR * 0.82;
+    const mx = towerX + Math.cos(ang) * markR;
+    const my = clockY + Math.sin(ang) * markR;
+    ctx.fillStyle = isCardinal ? 'rgba(254, 240, 138, 0.95)' : 'rgba(253, 224, 71, 0.55)';
+    ctx.beginPath();
+    ctx.arc(mx, my, isCardinal ? 1.35 : 0.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Clock Hands synced with countdown (3 -> 2 -> 1 -> 12:00 Midnight!)
+  const clampedSec = Math.max(0, Math.min(3, secondsToMidnight));
+  // Minute/second hand sweeps from -36 deg (left of 12) to 0 deg (12:00)
+  // so the motion is clearly visible even on small mobile dials!
+  const minuteAngle = -Math.PI / 2 - (clampedSec / 3) * (Math.PI / 5);
+  const hourAngle = -Math.PI / 2 - (clampedSec / 3) * (Math.PI / 18);
+
+  // Hour hand (glowing warm rose-gold)
+  ctx.strokeStyle = '#fda4af';
+  ctx.lineWidth = Math.max(1.8, clockR * 0.16);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(towerX, clockY);
+  ctx.lineTo(
+    towerX + Math.cos(hourAngle) * clockR * 0.54,
+    clockY + Math.sin(hourAngle) * clockR * 0.54
+  );
+  ctx.stroke();
+
+  // Minute / countdown hand (bright coral-amber)
+  ctx.strokeStyle = '#fb7185';
+  ctx.lineWidth = Math.max(1.3, clockR * 0.12);
+  ctx.beginPath();
+  ctx.moveTo(towerX, clockY);
+  ctx.lineTo(
+    towerX + Math.cos(minuteAngle) * clockR * 0.78,
+    clockY + Math.sin(minuteAngle) * clockR * 0.78
+  );
+  ctx.stroke();
+
+  // Center pin
+  ctx.fillStyle = '#fef08a';
+  ctx.beginPath();
+  ctx.arc(towerX, clockY, Math.max(1.3, clockR * 0.1), 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
 }
 
 function drawWaterCityReflections(

@@ -122,7 +122,7 @@ export class Demo1Engine {
     this.rocketX = anchor.cx;
     this.rocketY = anchor.baseY;
     this.centerX = width * 0.5;
-    this.centerY = height * 0.34;
+    this.centerY = width < 640 ? height * 0.36 : height * 0.35;
 
     this.buildSchedules();
     this.prepareTextTargets();
@@ -134,37 +134,57 @@ export class Demo1Engine {
       this.width = width;
       this.height = height;
       this.centerX = width * 0.5;
-      this.centerY = height * 0.34;
+      this.centerY = width < 640 ? height * 0.36 : height * 0.35;
       this.prepareTextTargets();
       this.prepareCountdownTargets();
     }
   }
 
   private buildSchedules(): void {
-    // 14 secondary golden & champagne satellite shells popping across the big dome
-    const colors = ['#fffbeb', '#fde68a', '#fef08a', '#fbbf24', '#fed7aa', '#fbcfe8'];
+    // 24 staggered multi-wave blooms spread across the FULL sky width (14% -> 86%)
+    const palette = [
+      '#fffbeb',
+      '#fde047',
+      '#fbbf24',
+      '#fef08a',
+      '#fb7185',
+      '#38bdf8',
+      '#f472b6',
+      '#4ade80',
+    ];
     this.satelliteSchedule = [];
-    for (let i = 0; i < 14; i++) {
-      const angle = (i / 14) * Math.PI * 2 + (i % 2 === 0 ? 0.22 : -0.18);
-      const dist = 0.08 + ((i * 37) % 10) * 0.016;
+    const xPositions = [
+      0.50, 0.28, 0.72, 0.18, 0.82, 0.39, 0.61, 0.14,
+      0.86, 0.34, 0.66, 0.22, 0.78, 0.45, 0.55, 0.16,
+      0.84, 0.31, 0.69, 0.24, 0.76, 0.42, 0.58, 0.50,
+    ];
+    const yPositions = [
+      0.24, 0.30, 0.28, 0.38, 0.36, 0.20, 0.22, 0.26,
+      0.25, 0.44, 0.42, 0.19, 0.20, 0.34, 0.32, 0.48,
+      0.47, 0.24, 0.23, 0.39, 0.40, 0.48, 0.46, 0.17,
+    ];
+    for (let i = 0; i < xPositions.length; i++) {
       this.satelliteSchedule.push({
-        time: 4.35 + i * 0.125,
-        dx: Math.cos(angle) * dist,
-        dy: Math.sin(angle) * dist * 0.85,
-        scale: 0.65 + (i % 3) * 0.22,
-        color: colors[i % colors.length],
+        time: 4.15 + i * 0.085,
+        dx: xPositions[i],
+        dy: yPositions[i],
+        scale: 0.72 + (i % 3) * 0.22,
+        color: palette[i % palette.length],
       });
     }
 
-    // sky.finale(shells=7) around "Happy New Year 2027"
+    // sky.finale(shells=10) wide across the full sky surface behind "Happy New Year 2027"
     this.finaleSchedule = [
-      { time: 7.35, xRatio: 0.19, yRatio: 0.20, c1: '#fb7185', c2: '#fda4af', hasTrailRocket: false },
-      { time: 7.50, xRatio: 0.81, yRatio: 0.20, c1: '#38bdf8', c2: '#bae6fd', hasTrailRocket: false },
-      { time: 7.85, xRatio: 0.50, yRatio: 0.18, c1: '#fde047', c2: '#fef9c3', hasTrailRocket: false },
-      { time: 8.10, xRatio: 0.24, yRatio: 0.42, c1: '#f43f5e', c2: '#fecdd3', hasTrailRocket: false },
-      { time: 8.25, xRatio: 0.77, yRatio: 0.42, c1: '#4ade80', c2: '#bbf7d0', hasTrailRocket: false },
-      { time: 8.45, xRatio: 0.36, yRatio: 0.54, c1: '#f472b6', c2: '#fef08a', hasTrailRocket: true },
-      { time: 8.60, xRatio: 0.68, yRatio: 0.54, c1: '#fde047', c2: '#fb923c', hasTrailRocket: true },
+      { time: 7.25, xRatio: 0.14, yRatio: 0.21, c1: '#fb7185', c2: '#fda4af', hasTrailRocket: false },
+      { time: 7.38, xRatio: 0.86, yRatio: 0.21, c1: '#38bdf8', c2: '#bae6fd', hasTrailRocket: false },
+      { time: 7.55, xRatio: 0.33, yRatio: 0.17, c1: '#fde047', c2: '#fef9c3', hasTrailRocket: false },
+      { time: 7.70, xRatio: 0.67, yRatio: 0.17, c1: '#a855f7', c2: '#e9d5ff', hasTrailRocket: false },
+      { time: 7.92, xRatio: 0.50, yRatio: 0.15, c1: '#fde047', c2: '#ffffff', hasTrailRocket: false },
+      { time: 8.10, xRatio: 0.18, yRatio: 0.44, c1: '#f43f5e', c2: '#fecdd3', hasTrailRocket: false },
+      { time: 8.22, xRatio: 0.82, yRatio: 0.44, c1: '#4ade80', c2: '#bbf7d0', hasTrailRocket: false },
+      { time: 8.42, xRatio: 0.29, yRatio: 0.53, c1: '#f472b6', c2: '#fef08a', hasTrailRocket: true },
+      { time: 8.55, xRatio: 0.71, yRatio: 0.53, c1: '#fde047', c2: '#fb923c', hasTrailRocket: true },
+      { time: 8.75, xRatio: 0.50, yRatio: 0.48, c1: '#38bdf8', c2: '#fef08a', hasTrailRocket: true },
     ];
   }
 
@@ -221,17 +241,17 @@ export class Demo1Engine {
     const leftOffset = this.width * 0.5;
     const topOffset = this.height * 0.34;
 
-    // Line 1: "Happy New Year" crisp bold serif champagne-white glitter (matching video!)
+    // Line 1: "Happy New Year" in previous cursive script style (Great Vibes)
     octx.fillStyle = '#ffffff';
     octx.textAlign = 'center';
     octx.textBaseline = 'middle';
-    const wishSize = Math.max(30, Math.min(64, Math.round(off.width * 0.105)));
-    octx.font = `700 ${wishSize}px "Cinzel", Georgia, serif`;
-    octx.fillText('Happy New Year', off.width / 2, off.height * 0.27);
+    const wishSize = Math.max(34, Math.min(76, Math.round(off.width * 0.125)));
+    octx.font = `400 ${wishSize}px "Great Vibes", "Alex Brush", cursive`;
+    octx.fillText('Happy New Year', off.width / 2, off.height * 0.29);
 
     const wishImg = octx.getImageData(0, 0, off.width, off.height).data;
     const step1 = this.width < 500 ? 3 : 3;
-    for (let y = 0; y < off.height * 0.46; y += step1) {
+    for (let y = 0; y < off.height * 0.50; y += step1) {
       for (let x = 0; x < off.width; x += step1) {
         if (wishImg[(y * off.width + x) * 4 + 3] > 95) {
           this.wishTargets.push({
@@ -264,6 +284,33 @@ export class Demo1Engine {
 
   public isDone(): boolean {
     return this.completed;
+  }
+
+  /**
+   * Returns 3 -> 2 -> 1 -> 0 synchronized with the countdown ticks so the
+   * clock tower hands tick right to 12:00 Midnight as the rocket detonates.
+   */
+  public getClockSecondsToMidnight(): number {
+    const t = this.elapsed;
+    if (t < 0.7) return 3;
+    if (t >= 3.25) return 0;
+
+    // Discrete 1-second tick with smooth 0.18s mechanical hand snap at each beat
+    const beats = [
+      { time: 0.7, from: 3, to: 2 },
+      { time: 1.55, from: 2, to: 1 },
+      { time: 2.4, from: 1, to: 0 },
+    ];
+    for (let i = beats.length - 1; i >= 0; i--) {
+      const b = beats[i];
+      if (t >= b.time) {
+        const dt = t - b.time;
+        const snap = Math.min(1, dt / 0.18);
+        const eased = 1 - Math.pow(1 - snap, 3);
+        return b.from + (b.to - b.from) * eased;
+      }
+    }
+    return 3;
   }
 
   public getSkyGlow(): { r: number; g: number; b: number; alpha: number } {
@@ -370,17 +417,16 @@ export class Demo1Engine {
       this.spawnInnerColorRing(this.centerX, this.centerY);
     }
 
-    // 6. Staggered crackling secondary golden/amber satellite blooms across the sky
+    // 6. Staggered crackling secondary blooms spread wide across the entire sky surface
     while (
       this.satelliteIndex < this.satelliteSchedule.length &&
       t >= this.satelliteSchedule[this.satelliteIndex].time
     ) {
       const sat = this.satelliteSchedule[this.satelliteIndex];
-      const minDim = Math.min(this.width, this.height);
-      const sx = this.centerX + sat.dx * minDim * 1.3;
-      const sy = this.centerY + sat.dy * minDim * 1.3;
+      const sx = this.width * sat.dx;
+      const sy = this.height * sat.dy;
       this.spawnSatelliteShell(sx, sy, sat.scale, sat.color);
-      if (this.satelliteIndex % 4 === 0) {
+      if (this.satelliteIndex % 5 === 0) {
         soundEngine.playFireworkBoom(0.5);
       }
       this.satelliteIndex++;
@@ -493,17 +539,25 @@ export class Demo1Engine {
     }
   }
 
+  private getTargetBloomRadius(): number {
+    if (this.width < 640) {
+      // Mobile: leave ~1 inch (~30px / ~8% margin) free space on left & right edges
+      return Math.min(this.width * 0.425, this.height * 0.31);
+    }
+    return Math.min(this.width * 0.35, this.height * 0.33);
+  }
+
   private spawnChrysanthemumBurst(cx: number, cy: number): void {
-    const minDim = Math.min(this.width, this.height);
-    const maxSpeed = minDim * 0.48;
-    const count = this.width < 500 ? 240 : 340;
-    const colors = ['#fffbeb', '#fef9c3', '#fef08a', '#fde047', '#fed7aa'];
+    const bloomRadius = this.getTargetBloomRadius();
+    // Analytical distance for drag=0.955/frame is V0 / 2.761 -> calibrate V0 so outer tips hit bloomRadius
+    const vMax = bloomRadius * 2.78;
+    const count = this.width < 500 ? 310 : 420;
+    const colors = ['#fffbeb', '#fef9c3', '#fef08a', '#fde68a', '#ffffff'];
 
     for (let i = 0; i < count; i++) {
-      const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.045;
-      // Layered shells so rays fill the sphere naturally rather than a single thin circle
-      const layer = 0.55 + Math.random() * 0.55;
-      const speed = maxSpeed * layer;
+      const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.03;
+      const layer = 0.72 + Math.random() * 0.32;
+      const speed = vMax * layer;
       const col = colors[i % colors.length];
       this.particles.push({
         x: cx,
@@ -512,13 +566,13 @@ export class Demo1Engine {
         vy: Math.sin(angle) * speed,
         color: col,
         rgb: hexToRgb(col),
-        size: 1.3 + Math.random() * 1.4,
+        size: 1.25 + Math.random() * 1.15,
         alpha: 1,
-        decay: 0.34 + Math.random() * 0.2,
-        gravity: 54,
-        drag: 0.958,
+        decay: 0.33 + Math.random() * 0.16,
+        gravity: 34,
+        drag: 0.955,
         trail: [],
-        maxTrail: 12,
+        maxTrail: 14,
         twinklePhase: Math.random() * 6,
         twinkleSpeed: 6,
         hotCore: true,
@@ -527,24 +581,33 @@ export class Demo1Engine {
   }
 
   private spawnInnerColorRing(cx: number, cy: number): void {
-    const minDim = Math.min(this.width, this.height);
-    const ringRadius = minDim * 0.135;
-    const satelliteColors = [
-      ['#f43f5e', '#fda4af'],
-      ['#22c55e', '#86efac'],
-      ['#38bdf8', '#bae6fd'],
-      ['#ec4899', '#fbcfe8'],
-      ['#eab308', '#fef08a'],
-      ['#a855f7', '#e9d5ff'],
-      ['#fb923c', '#fed7aa'],
+    const r = this.getTargetBloomRadius();
+    // Tight colorful inner bouquet inside the golden chrysanthemum (exact match to reference photo!)
+    const bouquet: Array<{ dx: number; dy: number; c1: string; c2: string; scale: number }> = [
+      { dx: -0.14, dy: -0.26, c1: '#d946ef', c2: '#f5d0fe', scale: 0.68 }, // magenta top-left
+      { dx: 0.08, dy: -0.28, c1: '#ef4444', c2: '#fca5a5', scale: 0.68 },  // crimson top-center
+      { dx: 0.30, dy: -0.18, c1: '#22c55e', c2: '#86efac', scale: 0.68 },  // green top-right
+      { dx: -0.29, dy: -0.08, c1: '#10b981', c2: '#a7f3d0', scale: 0.66 }, // emerald mid-left
+      { dx: 0.34, dy: 0.02, c1: '#22c55e', c2: '#bbf7d0', scale: 0.66 },   // green mid-right
+      { dx: -0.34, dy: 0.12, c1: '#3b82f6', c2: '#93c5fd', scale: 0.68 },  // blue lower-left
+      { dx: -0.02, dy: 0.06, c1: '#2563eb', c2: '#93c5fd', scale: 0.72 },  // blue center
+      { dx: 0.24, dy: 0.18, c1: '#f43f5e', c2: '#fbcfe8', scale: 0.70 },   // rose pink lower-right
+      { dx: -0.22, dy: 0.34, c1: '#eab308', c2: '#fef08a', scale: 0.68 },  // yellow bottom-left
+      { dx: 0.04, dy: 0.36, c1: '#facc15', c2: '#fef9c3', scale: 0.68 },   // yellow bottom-center
+      // Bright silver-white accent sparkle balls
+      { dx: -0.36, dy: -0.30, c1: '#ffffff', c2: '#fef9c3', scale: 0.38 },
+      { dx: 0.56, dy: -0.44, c1: '#ffffff', c2: '#fef9c3', scale: 0.42 },
+      { dx: 0.42, dy: 0.26, c1: '#ffffff', c2: '#fecdd3', scale: 0.38 },
     ];
 
-    for (let s = 0; s < satelliteColors.length; s++) {
-      const baseAngle = (s / satelliteColors.length) * Math.PI * 2 - 0.3;
-      const sx = cx + Math.cos(baseAngle) * ringRadius;
-      const sy = cy + Math.sin(baseAngle) * ringRadius;
-      const [c1, c2] = satelliteColors[s];
-      this.spawnDensePeony(sx, sy, c1, c2, 0.58);
+    for (const item of bouquet) {
+      this.spawnDensePeony(
+        cx + item.dx * r,
+        cy + item.dy * r,
+        item.c1,
+        item.c2,
+        item.scale * (this.width < 640 ? 0.85 : 0.95)
+      );
     }
   }
 
@@ -592,8 +655,8 @@ export class Demo1Engine {
     c2: string,
     scale: number
   ): void {
-    const count = Math.round((this.width < 500 ? 78 : 110) * scale);
-    const maxSpeed = Math.min(this.width, this.height) * 0.22 * scale;
+    const count = Math.round((this.width < 500 ? 84 : 118) * scale);
+    const maxSpeed = Math.min(this.width, this.height) * 0.28 * scale;
     this.flashes.push({
       x: cx,
       y: cy,
@@ -658,10 +721,10 @@ export class Demo1Engine {
   }
 
   private spawnWishGlitter(): void {
-    const champagnePalette = ['#ffffff', '#fefce8', '#fef9c3', '#f3f4f6'];
+    const goldPalette = ['#fef08a', '#fde047', '#fbbf24', '#fffbeb', '#f59e0b'];
     for (let i = 0; i < this.wishTargets.length; i++) {
       const pt = this.wishTargets[i];
-      const col = champagnePalette[i % champagnePalette.length];
+      const col = goldPalette[i % goldPalette.length];
       this.particles.push({
         x: this.centerX + (Math.random() - 0.5) * this.width * 0.5,
         y: this.centerY - this.height * 0.08 + (Math.random() - 0.5) * this.height * 0.2,
@@ -671,7 +734,7 @@ export class Demo1Engine {
         targetY: pt.y,
         color: col,
         rgb: hexToRgb(col),
-        size: this.width < 500 ? 1.15 + Math.random() * 0.55 : 1.45 + Math.random() * 0.7,
+        size: this.width < 500 ? 1.2 + Math.random() * 0.6 : 1.55 + Math.random() * 0.75,
         alpha: 1,
         decay: 0.06,
         gravity: 0,

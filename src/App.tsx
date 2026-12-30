@@ -151,6 +151,12 @@ export function App() {
 
       const skyGlow =
         currentStage === 'demo1' ? demo1Ref.current.getSkyGlow() : undefined;
+      const clockSecondsToMidnight =
+        currentStage === 'form' || currentStage === 'ready-to-light'
+          ? 3
+          : currentStage === 'demo1'
+          ? demo1Ref.current.getClockSecondsToMidnight()
+          : 0;
 
       const horizonY = drawNightSkyAndCity(
         ctx,
@@ -158,7 +164,8 @@ export function App() {
         h,
         timeSec,
         citySceneRef.current,
-        skyGlow
+        skyGlow,
+        clockSecondsToMidnight
       );
 
       // Show standby cracker during form & ready-to-light stages
